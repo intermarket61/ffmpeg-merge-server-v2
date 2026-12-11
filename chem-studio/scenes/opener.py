@@ -1,6 +1,7 @@
 """The zoom ladder: kitchen, glass, drop, molecule, bond, electron, then the title.
 Same six stops, same timing, every video. Render: manim -qh scenes/opener.py Opener"""
 from library import *
+from mascot import Electron
 
 
 class Opener(Scene):
@@ -32,11 +33,10 @@ class Opener(Scene):
         self.play(Create(b, run_time=B.T_DRAW))
 
         # 5. electron on the bond, idle orbit
-        e = Dot(color=B.CYAN, radius=0.07)
-        e.move_to(b.get_start())
-        self.add(e)
-        self.play(MoveAlongPath(e, b, run_time=1.2, rate_func=linear))
-        self.wait(B.T_HOLD)
+        e = Electron(radius=0.2).move_to(b.get_start())
+        self.play(FadeIn(e, scale=0.4, run_time=0.3))
+        self.play(e.ride(b, run_time=1.2))
+        self.play(e.settle())
 
         # 6. title card with the red underline
         self.play(FadeOut(VGroup(mol, b, e, cap2), run_time=B.T_IN))
