@@ -65,11 +65,12 @@ def merge_video_audio():
     if auth_err:
         return auth_err
 
+    output_path = os.path.join(TMP_DIR, f"{uuid.uuid4().hex}_merged.mp4")
+
     # ---- MODE A: Upload files (current behavior) ----
     if "video" in request.files and "audio" in request.files:
         video_path = save_file(request.files["video"], "video.mp4")
         audio_path = save_file(request.files["audio"], "audio.mp3")
-        cleanup_files(video_path, audio_path, output_path)
     # ---- MODE B: Provide URLs (cleaner behavior) ----
     else:
         data = request.get_json(silent=True) or {}
@@ -85,7 +86,8 @@ def merge_video_audio():
         except requests.RequestException as e:
             return jsonify({"error": "Failed to download input URLs", "details": str(e)}), 400
 
-    output_path = os.path.join(TMP_DIR, f"{uuid.uuid4().hex}_merged.mp4")
+    # Delete the inputs and the output once the response is sent (both modes)
+    cleanup_files(video_path, audio_path, output_path)
 
     command = [
         "ffmpeg", "-y",
