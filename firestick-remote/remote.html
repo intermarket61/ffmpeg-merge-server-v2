@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16181c">
+<title>TV Remote</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#16181c;color:#f1f1ee;font:16px system-ui,sans-serif;
+ display:flex;justify-content:center;-webkit-user-select:none;user-select:none}
+main{width:100%;max-width:380px;padding:calc(12px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;gap:16px}
+#status{min-height:44px;display:flex;align-items:center;margin:0;font-size:15px;color:#b9bcc2;flex:1}
+#status.bad{color:#ffb4a2}
+button{font:inherit;color:inherit;background:#2a2e35;border:0;border-radius:16px;min-height:54px;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:active{background:#454b55}
+button:focus-visible,input:focus-visible{outline:3px solid #ffb454;outline-offset:2px}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.top{display:flex;gap:12px;align-items:center}
+.top button{width:54px;flex:none}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pad{width:min(100%,270px,38dvh);min-width:200px;aspect-ratio:1;margin:0 auto;border-radius:50%;background:#2a2e35;overflow:hidden;
+ display:grid;grid-template:1fr 1.25fr 1fr/1fr 1.25fr 1fr}
+.pad button{border-radius:0;min-height:0;background:none}
+.pad button:active{background:#454b55}
+.pad [data-key=up]{grid-area:1/1/2/4}.pad [data-key=left]{grid-area:2/1}
+.pad [data-key=ok]{grid-area:2/2;border-radius:50%;background:#ffb454;color:#16181c;font-weight:700;font-size:20px}
+.pad [data-key=ok]:active{background:#ffd096}
+.pad [data-key=right]{grid-area:2/3}.pad [data-key=down]{grid-area:3/1/4/4}
+form{display:flex;gap:10px}
+input{flex:1;min-width:0;font:inherit;color:inherit;background:#0e1013;border:1px solid #626975;border-radius:14px;padding:0 14px;min-height:50px;user-select:text;-webkit-user-select:text}
+form button{padding:0 18px;min-height:50px}
+[hidden]{display:none!important}
+label{display:block;margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+ <div class="top">
+  <p id="status" role="status">Connecting…</p>
+  <button id="gear" aria-label="Fire Stick address" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+  <button data-key="power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
+ </div>
+ <section id="setup" hidden>
+  <label for="ip">Fire Stick IP address</label>
+  <form id="ipform"><input id="ip" inputmode="decimal" autocomplete="off" placeholder="192.168.1.50"><button>Connect</button></form>
+ </section>
+ <div class="pad">
+  <button data-key="up" data-repeat aria-label="Up"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+  <button data-key="left" data-repeat aria-label="Left"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <button data-key="ok">OK</button>
+  <button data-key="right" data-repeat aria-label="Right"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button data-key="down" data-repeat aria-label="Down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+ </div>
+ <div class="row"><button data-key="back">Back</button><button data-key="home">Home</button><button data-key="menu">Menu</button></div>
+ <div class="row">
+  <button data-key="rewind" aria-label="Rewind"><svg viewBox="0 0 24 24"><path d="m11 6-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
+  <button data-key="playpause" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="m4 6 9 6-9 6zM17 6v12M21 6v12"/></svg></button>
+  <button data-key="forward" aria-label="Fast forward"><svg viewBox="0 0 24 24"><path d="m13 6 7 6-7 6zM4 6l7 6-7 6z"/></svg></button>
+ </div>
+ <div class="row"><button data-key="voldown" data-repeat>Vol −</button><button data-key="mute">Mute</button><button data-key="volup" data-repeat>Vol +</button></div>
+ <form id="textform"><input id="text" maxlength="200" autocomplete="off" autocapitalize="off" aria-label="Text to type on the TV" placeholder="Type on the TV"><button>Send</button>
+ <button type="button" data-key="backspace" data-repeat aria-label="Delete last letter on the TV"><svg viewBox="0 0 24 24"><path d="M9 5h12v14H9l-6-7zM12 9l6 6M18 9l-6 6"/></svg></button></form>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const token = location.hash.slice(1); // stays in the URL so a home-screen shortcut keeps working
+function status(msg, bad) { $('status').textContent = msg; $('status').className = bad ? 'bad' : ''; }
+function showSetup(on) { $('setup').hidden = !on; $('gear').setAttribute('aria-expanded', on); }
+
+async function call(path, body) {
+  let data;
+  try {
+    const r = await fetch('/api/' + path, { method: 'POST', headers: { 'X-Remote-Token': token }, body: JSON.stringify(body) });
+    data = await r.json();
+  } catch { data = { error: 'Can\'t reach the computer. Is the remote still running on it?' }; }
+  if (data.ip && document.activeElement !== $('ip')) $('ip').value = data.ip;
+  status(data.error || 'Connected', !!data.error);
+  return data;
+}
+
+for (const b of document.querySelectorAll('[data-key]')) {
+  let held = false, repeated = false, timer;
+  const press = () => { if (navigator.vibrate) navigator.vibrate(12); return call('key', { key: b.dataset.key }); };
+  const stop = () => { held = false; clearTimeout(timer); };
+  if (b.dataset.repeat !== undefined) {
+    // While held, send the next press only after the last one lands, so it stops when you let go.
+    const again = async () => { if (!held) return; repeated = true; const r = await press(); if (r.error) stop(); else again(); };
+    b.addEventListener('pointerdown', () => { held = true; repeated = false; timer = setTimeout(again, 450); });
+    for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  b.addEventListener('click', () => { if (repeated) repeated = false; else press(); });
+}
+$('gear').onclick = () => showSetup($('setup').hidden);
+$('ipform').onsubmit = async (e) => {
+  e.preventDefault(); status('Connecting…');
+  if (!(await call('connect', { ip: $('ip').value.trim() })).error) showSetup(false);
+};
+$('textform').onsubmit = async (e) => {
+  e.preventDefault(); const text = $('text').value; if (!text) return;
+  if (!(await call('text', { text })).error) $('text').value = '';
+};
+call('connect', {}).then((d) => { if (d.error && token) showSetup(true); });
+</script>
+</body>
+</html>
